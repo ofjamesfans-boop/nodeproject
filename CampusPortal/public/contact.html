@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta
+    name="description"
+    content="Contact Campus Common using our demonstration form."
+  >
+
+  <title>Contact | Campus Common</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/contact.js" defer></script>
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a
+      class="brand"
+      href="/home"
+      aria-label="Campus Common home"
+    >
+      <span class="mark" aria-hidden="true">&#10035;</span>
+      <span>campus<br>common.</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a href="/home">
+        <span>01</span>
+        Home (Dashboard)
+      </a>
+
+      <a href="/about">
+        <span>02</span>
+        About Us
+      </a>
+
+      <a href="/contact" aria-current="page">
+        <span>03</span>
+        Contact
+      </a>
+    </nav>
+
+    <div class="side-note">
+      <strong>
+        A little direction.<br>
+        A lot of possibility.
+      </strong>
+
+      <p>
+        A student space for<br>
+        your next chapter.
+      </p>
+
+      EXPRESS LEARNING PROJECT
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <span>THE STUDENT CORNER / CONTACT</span>
+      <span class="status">Make yourself at home</span>
+    </div>
+
+    <div class="content">
+      <header class="page-intro">
+        <div class="eyebrow">An open door</div>
+
+        <h1>
+          Good things start<br>
+          <em>with a hello.</em>
+        </h1>
+
+        <p>
+          Have a question or an idea for a better student
+          experience? Use the demo form below to try
+          the contact flow.
+        </p>
+      </header>
+
+      <section class="two-column">
+        <div>
+          <h2>Let's find a way forward.</h2>
+
+          <p>
+            Choose a topic and tell us what's on your mind.
+          </p>
+
+          <div class="contact-item">
+            <h3>Drop a line &#8599;</h3>
+            <p>Example contact address</p>
+
+            <a href="mailto:hello@example.com">
+              hello@example.com
+            </a>
+          </div>
+
+          <div class="contact-item">
+            <h3>Curious about the code?</h3>
+
+            <p>
+              Explore the sample data behind this project.
+            </p>
+
+            <a class="text-link" href="/student">
+              Open Students API &#8599;
+            </a>
+          </div>
+
+          <p class="notice">
+            Learning project only. The email is a placeholder.
+            Messages are validated for this demo and are
+            not stored or emailed.
+          </p>
+        </div>
+
+        <form
+          class="form-card"
+          action="/api/contact"
+          method="post"
+        >
+          <h2>Say hello.</h2>
+
+          <p class="notice">
+            All fields are required. Please use sample details.
+          </p>
+
+          <label for="name">Full name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="e.g. Alex Rivera"
+            maxlength="100"
+            autocomplete="name"
+            required
+          >
+
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="alex@example.com"
+            maxlength="254"
+            autocomplete="email"
+            required
+          >
+
+          <label for="topic">What's on your mind?</label>
+          <select id="topic" name="topic" required>
+            <option value="">Choose a topic</option>
+            <option value="Student support">Student support</option>
+            <option value="Campus life">Campus life</option>
+            <option value="Website feedback">Website feedback</option>
+            <option value="Something else">Something else</option>
+          </select>
+
+          <label for="message">Your message</label>
+          <textarea
+            id="message"
+            name="message"
+            placeholder="Tell us a little more..."
+            maxlength="2000"
+            required
+          ></textarea>
+
+          <button class="button" type="submit">
+            Send demo message &#8599;
+          </button>
+
+          <p
+            class="form-result"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>
+      &copy; 2026 Campus Common &middot; A learning project
+    </span>
+
+    <span>
+      Made for the journey ahead. &#8599;
+    </span>
+  </footer>
+</body>
+</html>

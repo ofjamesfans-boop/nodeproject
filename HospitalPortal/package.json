@@ -1,0 +1,14 @@
+{
+  "name": "hospital-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hospital Portal - Express Router and Middleware (Tasks 1-6)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
