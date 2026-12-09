@@ -293,7 +293,7 @@
         .summary-value { display: block; color: #1b2a43; font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
         .summary-label { display: block; margin-top: 5px; color: var(--muted); font-size: .76rem; }
 
-        .toolbar { grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px) auto auto; gap: 11px; margin-bottom: 15px; }
+        .toolbar { grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px) auto auto auto; gap: 11px; margin-bottom: 15px; }
         .toolbar input, .toolbar select { min-height: 46px; border-color: #e0e6ef; border-radius: 10px; }
         .button { min-height: 42px; border-radius: 10px; }
         .button-primary { background: linear-gradient(135deg, #416ff2, #3159dc); box-shadow: 0 5px 12px rgb(49 94 232 / 18%); }
@@ -330,6 +330,12 @@
         .actions { gap: 7px; }
         .button-small { min-height: 32px; padding: 0 10px; border-radius: 8px; }
         .table-footer { padding: 15px 2px 2px; }
+        .table-section { margin-top: 28px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 2px 12px; }
+        .section-heading h2 { margin: 0; color: #1d2b43; font-size: 1.1rem; letter-spacing: -.02em; }
+        .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+        .teacher-table .teacher-name { color: #1d2b43; font-weight: 720; }
+        .teacher-table .department-pill { display: inline-flex; min-height: 27px; align-items: center; padding: 0 9px; border-radius: 999px; background: #effaf6; color: #237663; font-size: .75rem; font-weight: 680; }
 
         @media (max-width: 850px) {
             .toolbar { grid-template-columns: minmax(180px, 1fr) minmax(145px, .7fr); }
@@ -430,6 +436,36 @@
             <div class="table-footer">
                 <span id="resultCount" role="status" aria-live="polite">Loading students...</span>
                 <span>Changes are saved to the database</span>
+            </div>
+        </section>
+
+        <section class="table-section" aria-labelledby="teacherRecordsTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="teacherRecordsTitle">Teacher records</h2>
+                    <p>Manage the teachers in your campus directory.</p>
+                </div>
+            </div>
+            <div class="table-wrap teacher-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Department / Subject</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachersList"></tbody>
+                </table>
+                <div class="empty-state" id="teacherEmptyState">
+                    <strong>No teachers found</strong>
+                    <span>Add a teacher to get started.</span>
+                </div>
+            </div>
+            <div class="table-footer">
+                <span id="teacherCount">Showing 0 teachers</span>
+                <span>Saved on this browser</span>
             </div>
         </section>
     </main>
@@ -536,6 +572,7 @@
         const studentForm = document.getElementById('studentForm');
         const teacherDialog = document.getElementById('teacherDialog');
         const teacherForm = document.getElementById('teacherForm');
+        const teachersList = document.getElementById('teachersList');
         const toast = document.getElementById('toast');
         let students = [];
         let editingId = null;
@@ -584,6 +621,45 @@
                 .slice(0, 2)
                 .map(part => part.charAt(0).toUpperCase())
                 .join('') || '?';
+        }
+
+        function loadTeachers() {
+            try {
+                return JSON.parse(localStorage.getItem('jceTeachers') || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveTeachers(teachers) {
+            localStorage.setItem('jceTeachers', JSON.stringify(teachers));
+        }
+
+        function renderTeachers() {
+            const teachers = loadTeachers();
+            teachersList.replaceChildren();
+            for (const [index, teacher] of teachers.entries()) {
+                const row = document.createElement('tr');
+                const nameCell = document.createElement('td');
+                nameCell.className = 'teacher-name';
+                nameCell.textContent = teacher.name;
+                const emailCell = document.createElement('td');
+                emailCell.className = 'email-text';
+                emailCell.textContent = teacher.email;
+                const departmentCell = document.createElement('td');
+                const department = document.createElement('span');
+                department.className = 'department-pill';
+                department.textContent = teacher.department;
+                departmentCell.append(department);
+                const actionsCell = document.createElement('td');
+                const deleteButton = makeAction('Delete', 'delete-teacher', true);
+                deleteButton.dataset.teacherIndex = index;
+                actionsCell.append(deleteButton);
+                row.append(nameCell, emailCell, departmentCell, actionsCell);
+                teachersList.append(row);
+            }
+            document.getElementById('teacherEmptyState').hidden = teachers.length > 0;
+            document.getElementById('teacherCount').textContent = `Showing ${teachers.length} teacher${teachers.length === 1 ? '' : 's'}`;
         }
 
         function renderStudents() {
@@ -736,15 +812,25 @@
         teacherForm.addEventListener('submit', event => {
             event.preventDefault();
             const formData = new FormData(teacherForm);
-            const teachers = JSON.parse(localStorage.getItem('jceTeachers') || '[]');
+            const teachers = loadTeachers();
             teachers.push({
                 name: formData.get('name').trim(),
                 email: formData.get('email').trim(),
                 department: formData.get('department').trim()
             });
-            localStorage.setItem('jceTeachers', JSON.stringify(teachers));
+            saveTeachers(teachers);
             teacherDialog.close();
+            renderTeachers();
             showToast('Teacher added successfully.');
+        });
+        teachersList.addEventListener('click', event => {
+            const button = event.target.closest('[data-action="delete-teacher"]');
+            if (!button) return;
+            const teachers = loadTeachers();
+            teachers.splice(Number(button.dataset.teacherIndex), 1);
+            saveTeachers(teachers);
+            renderTeachers();
+            showToast('Teacher deleted successfully.');
         });
         document.getElementById('refreshButton').addEventListener('click', loadStudents);
         document.getElementById('logoutButton').addEventListener('click', async () => {
@@ -837,6 +923,7 @@
         }
 
         loadStudents();
+        renderTeachers();
     </script>
 </body>
 </html>
