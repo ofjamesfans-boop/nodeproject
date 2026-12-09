@@ -623,22 +623,19 @@
                 .join('') || '?';
         }
 
-        function loadTeachers() {
+        async function loadTeachers() {
             try {
-                return JSON.parse(localStorage.getItem('jceTeachers') || '[]');
-            } catch {
-                return [];
+                const teachers = await requestJson('/api/teachers', { cache: 'no-store' });
+                renderTeachers(teachers);
+            } catch (error) {
+                renderTeachers([]);
+                showToast(error.message, true);
             }
         }
 
-        function saveTeachers(teachers) {
-            localStorage.setItem('jceTeachers', JSON.stringify(teachers));
-        }
-
-        function renderTeachers() {
-            const teachers = loadTeachers();
+        function renderTeachers(teachers) {
             teachersList.replaceChildren();
-            for (const [index, teacher] of teachers.entries()) {
+            for (const teacher of teachers) {
                 const row = document.createElement('tr');
                 const nameCell = document.createElement('td');
                 nameCell.className = 'teacher-name';
@@ -653,7 +650,7 @@
                 departmentCell.append(department);
                 const actionsCell = document.createElement('td');
                 const deleteButton = makeAction('Delete', 'delete-teacher', true);
-                deleteButton.dataset.teacherIndex = index;
+                deleteButton.dataset.teacherId = teacher._id;
                 actionsCell.append(deleteButton);
                 row.append(nameCell, emailCell, departmentCell, actionsCell);
                 teachersList.append(row);
@@ -809,30 +806,47 @@
             teacherDialog.showModal();
             document.getElementById('teacherNameInput').focus();
         });
-        teacherForm.addEventListener('submit', event => {
+        teacherForm.addEventListener('submit', async event => {
             event.preventDefault();
             const formData = new FormData(teacherForm);
-            const teachers = loadTeachers();
-            teachers.push({
+            const payload = {
                 name: formData.get('name').trim(),
                 email: formData.get('email').trim(),
                 department: formData.get('department').trim()
-            });
-            saveTeachers(teachers);
-            teacherDialog.close();
-            renderTeachers();
-            showToast('Teacher added successfully.');
+            };
+            const saveButton = teacherForm.querySelector('button[type="submit"]');
+            saveButton.disabled = true;
+            try {
+                await requestJson('/api/teachers', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                teacherDialog.close();
+                showToast('Teacher added successfully.');
+                await loadTeachers();
+            } catch (error) {
+                showToast(error.message, true);
+            } finally {
+                saveButton.disabled = false;
+            }
         });
-        teachersList.addEventListener('click', event => {
+        teachersList.addEventListener('click', async event => {
             const button = event.target.closest('[data-action="delete-teacher"]');
             if (!button) return;
-            const teachers = loadTeachers();
-            teachers.splice(Number(button.dataset.teacherIndex), 1);
-            saveTeachers(teachers);
-            renderTeachers();
-            showToast('Teacher deleted successfully.');
+            button.disabled = true;
+            try {
+                await requestJson(`/api/teachers/${encodeURIComponent(button.dataset.teacherId)}`, { method: 'DELETE' });
+                showToast('Teacher deleted successfully.');
+                await loadTeachers();
+            } catch (error) {
+                button.disabled = false;
+                showToast(error.message, true);
+            }
         });
-        document.getElementById('refreshButton').addEventListener('click', loadStudents);
+        document.getElementById('refreshButton').addEventListener('click', () => {
+            loadStudents();
+            loadTeachers();
+        });
         document.getElementById('logoutButton').addEventListener('click', async () => {
             try {
                 await fetch('/api/logout', { method: 'POST' });
@@ -923,7 +937,7 @@
         }
 
         loadStudents();
-        renderTeachers();
+        loadTeachers();
     </script>
 </body>
 </html>

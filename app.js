@@ -6,7 +6,9 @@ const mongoose = require('mongoose');
 const path = require('path');
 const crypto = require('crypto');
 const Student = require('./models/Student');
+const { getTeacherModel } = require('./models/Teacher');
 const studentRoute = require('./routes/studentRoute');
+const teacherRoute = require('./routes/teacherRoute');
 
 const app = express();
 const sessions = new Set();
@@ -61,6 +63,12 @@ app.use('/api/students', (req, res, next) => {
 });
 app.use('/api/students', studentRoute);
 
+app.use('/api/teachers', (req, res, next) => {
+    if (!hasSession(req)) return res.status(401).json({ message: 'Please log in to continue' });
+    return next();
+});
+app.use('/api/teachers', teacherRoute);
+
 app.use((req, res) => {
     return res.status(404).json({ message: 'Route not found' });
 });
@@ -82,6 +90,7 @@ app.use((error, req, res, next) => {
 async function connectToDatabase() {
     await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
     await Student.init();
+    await getTeacherModel().init();
     console.log(`Connected to MongoDB database "${mongoose.connection.name}"`);
 }
 
