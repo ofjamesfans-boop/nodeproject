@@ -298,6 +298,8 @@
         .button { min-height: 42px; border-radius: 10px; }
         .button-primary { background: linear-gradient(135deg, #416ff2, #3159dc); box-shadow: 0 5px 12px rgb(49 94 232 / 18%); }
         .button-primary:hover { background: linear-gradient(135deg, #315fdf, #284fc9); }
+        .button-teacher { border-color: #cfe9e2; background: #effaf6; color: #237663; }
+        .button-teacher:hover { background: #e2f6ef; }
         .table-wrap { border-color: #e5eaf2; border-radius: 14px; box-shadow: 0 7px 22px rgb(30 52 88 / 4%); }
         thead { background: #f5f7fb; }
         th, td { padding: 15px 16px; }
@@ -403,6 +405,7 @@
                     <option value="">All courses</option>
                 </select>
                 <button class="button button-primary" id="addButton" type="button">＋ Add student</button>
+                <button class="button button-teacher" id="addTeacherButton" type="button">＋ Add teacher</button>
                 <button class="button button-secondary" id="refreshButton" type="button">↻ Refresh</button>
             </div>
 
@@ -430,6 +433,33 @@
             </div>
         </section>
     </main>
+
+    <dialog id="teacherDialog" aria-labelledby="teacherFormTitle">
+        <form class="dialog-content" id="teacherForm">
+            <div class="dialog-header">
+                <h2 id="teacherFormTitle">Add teacher</h2>
+                <button class="icon-button" type="button" data-close="teacherDialog" aria-label="Close">×</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-field form-field-full">
+                    <label for="teacherNameInput">Full name</label>
+                    <input class="field" id="teacherNameInput" name="name" maxlength="100" required>
+                </div>
+                <div class="form-field form-field-full">
+                    <label for="teacherEmailInput">Email address</label>
+                    <input class="field" id="teacherEmailInput" name="email" type="email" maxlength="254" required>
+                </div>
+                <div class="form-field form-field-full">
+                    <label for="departmentInput">Department / subject</label>
+                    <input class="field" id="departmentInput" name="department" maxlength="120" required>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="button button-secondary" type="button" data-close="teacherDialog">Cancel</button>
+                <button class="button button-teacher" type="submit">Add teacher</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog id="studentDialog" aria-labelledby="formTitle">
         <form class="dialog-content" id="studentForm">
@@ -504,6 +534,8 @@
         const courseFilter = document.getElementById('courseFilter');
         const studentDialog = document.getElementById('studentDialog');
         const studentForm = document.getElementById('studentForm');
+        const teacherDialog = document.getElementById('teacherDialog');
+        const teacherForm = document.getElementById('teacherForm');
         const toast = document.getElementById('toast');
         let students = [];
         let editingId = null;
@@ -696,6 +728,24 @@
         }
 
         document.getElementById('addButton').addEventListener('click', () => openStudentForm());
+        document.getElementById('addTeacherButton').addEventListener('click', () => {
+            teacherForm.reset();
+            teacherDialog.showModal();
+            document.getElementById('teacherNameInput').focus();
+        });
+        teacherForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const formData = new FormData(teacherForm);
+            const teachers = JSON.parse(localStorage.getItem('jceTeachers') || '[]');
+            teachers.push({
+                name: formData.get('name').trim(),
+                email: formData.get('email').trim(),
+                department: formData.get('department').trim()
+            });
+            localStorage.setItem('jceTeachers', JSON.stringify(teachers));
+            teacherDialog.close();
+            showToast('Teacher added successfully.');
+        });
         document.getElementById('refreshButton').addEventListener('click', loadStudents);
         document.getElementById('logoutButton').addEventListener('click', async () => {
             try {
