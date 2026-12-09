@@ -163,6 +163,179 @@
         .toast.visible { opacity: 1; transform: translateY(0); }
         .toast.error { background: #9f302a; }
 
+        /* JCE dashboard polish */
+        :root {
+            color: #15243b;
+            background: #edf2fa;
+            --blue: #3867ee;
+            --line: #e4eaf3;
+            --muted: #728099;
+        }
+
+        body {
+            padding: clamp(18px, 4vw, 54px) 22px;
+            background:
+                radial-gradient(ellipse at 8% 4%, rgb(69 117 239 / 13%), transparent 34%),
+                radial-gradient(ellipse at 95% 28%, rgb(73 187 184 / 12%), transparent 30%),
+                #edf2fa;
+        }
+
+        .app-card {
+            width: min(100%, 1240px);
+            padding: clamp(18px, 3vw, 32px);
+            border: 1px solid rgb(255 255 255 / 80%);
+            border-radius: 24px;
+            box-shadow: 0 28px 80px rgb(28 49 86 / 12%);
+        }
+
+        .hero-panel {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            overflow: hidden;
+            min-height: 190px;
+            margin-bottom: 24px;
+            padding: clamp(24px, 4vw, 38px);
+            border-radius: 18px;
+            background: linear-gradient(118deg, #172b4b 0%, #203d68 55%, #315aa2 100%);
+            color: #fff;
+            box-shadow: 0 15px 32px rgb(33 65 116 / 20%);
+        }
+
+        .hero-panel::before,
+        .hero-panel::after {
+            position: absolute;
+            border: 1px solid rgb(255 255 255 / 12%);
+            border-radius: 50%;
+            content: "";
+            pointer-events: none;
+        }
+
+        .hero-panel::before { width: 290px; height: 290px; right: 9%; top: -190px; }
+        .hero-panel::after { width: 210px; height: 210px; right: 3%; bottom: -150px; }
+        .hero-copy, .heading-actions { position: relative; z-index: 1; }
+        .hero-copy { display: flex; align-items: flex-start; gap: 18px; }
+        .brand-mark {
+            display: grid;
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            place-items: center;
+            border: 1px solid rgb(255 255 255 / 25%);
+            border-radius: 15px;
+            background: rgb(255 255 255 / 12%);
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 850;
+            letter-spacing: -.07em;
+        }
+
+        .hero-panel .eyebrow {
+            display: inline-flex;
+            margin: 0 0 10px;
+            padding: 6px 10px;
+            border: 1px solid rgb(255 255 255 / 18%);
+            border-radius: 999px;
+            background: rgb(255 255 255 / 9%);
+            color: #c7d8ff;
+            font-size: .66rem;
+        }
+
+        .hero-panel h1 { color: #fff; font-size: clamp(1.75rem, 4vw, 2.55rem); }
+        .hero-panel .subtitle { color: #d4def1; }
+        .heading-actions { align-self: flex-start; display: flex; align-items: center; gap: 12px; }
+        .heading-actions .subtitle { color: #d4def1; }
+        .signed-label { display: inline-flex; align-items: center; gap: 7px; color: #d4def1; font-size: .82rem; }
+        .signed-label::before { width: 7px; height: 7px; border-radius: 50%; background: #65d8aa; box-shadow: 0 0 0 4px rgb(101 216 170 / 15%); content: ""; }
+        .heading-actions .button-secondary {
+            border-color: rgb(255 255 255 / 28%);
+            background: rgb(255 255 255 / 9%);
+            color: #fff;
+        }
+        .heading-actions .button-secondary:hover { background: rgb(255 255 255 / 17%); }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-height: 94px;
+            padding: 16px 18px;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #fff, #fbfcff);
+            box-shadow: 0 7px 20px rgb(30 52 88 / 4%);
+        }
+
+        .summary-icon {
+            display: grid;
+            flex: 0 0 44px;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border-radius: 13px;
+            background: #edf2ff;
+            color: #365fd0;
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .summary-card:nth-child(2) .summary-icon { background: #e8f7f3; color: #23826f; }
+        .summary-card:nth-child(3) .summary-icon { background: #fff3e7; color: #c57827; }
+        .summary-value { display: block; color: #1b2a43; font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+        .summary-label { display: block; margin-top: 5px; color: var(--muted); font-size: .76rem; }
+
+        .toolbar { grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px) auto auto; gap: 11px; margin-bottom: 15px; }
+        .toolbar input, .toolbar select { min-height: 46px; border-color: #e0e6ef; border-radius: 10px; }
+        .button { min-height: 42px; border-radius: 10px; }
+        .button-primary { background: linear-gradient(135deg, #416ff2, #3159dc); box-shadow: 0 5px 12px rgb(49 94 232 / 18%); }
+        .button-primary:hover { background: linear-gradient(135deg, #315fdf, #284fc9); }
+        .table-wrap { border-color: #e5eaf2; border-radius: 14px; box-shadow: 0 7px 22px rgb(30 52 88 / 4%); }
+        thead { background: #f5f7fb; }
+        th, td { padding: 15px 16px; }
+        th { color: #627089; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; }
+        td { color: #536179; font-size: .86rem; }
+        tbody tr { transition: background .16s ease; }
+        tbody tr:hover { background: #f8faff; }
+        .student-name { color: #1d2b43; font-weight: 720; }
+        .name-block { display: flex; align-items: center; gap: 11px; }
+        .student-avatar {
+            display: grid;
+            flex: 0 0 36px;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid #dfe7fb;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #edf2ff, #e1eaff);
+            color: #3459bb;
+            font-size: .72rem;
+            font-weight: 800;
+        }
+
+        .email-text { color: #64738d; }
+        .course-pill, .year-pill { display: inline-flex; align-items: center; min-height: 27px; padding: 0 9px; border-radius: 999px; font-size: .75rem; font-weight: 680; white-space: nowrap; }
+        .course-pill { background: #eef3ff; color: #3b5ea9; }
+        .year-pill { background: #eff8f4; color: #387561; }
+        .actions { gap: 7px; }
+        .button-small { min-height: 32px; padding: 0 10px; border-radius: 8px; }
+        .table-footer { padding: 15px 2px 2px; }
+
+        @media (max-width: 850px) {
+            .toolbar { grid-template-columns: minmax(180px, 1fr) minmax(145px, .7fr); }
+            .toolbar input { grid-column: 1 / -1; }
+            .summary-grid { gap: 10px; }
+            .summary-card { padding: 14px; }
+        }
+
         @media (max-width: 760px) {
             .heading-row { align-items: flex-start; flex-direction: column; }
             .heading-actions { width: 100%; justify-content: space-between; }
@@ -170,11 +343,17 @@
             .toolbar input { grid-column: 1 / -1; }
             .toolbar button { width: 100%; }
             table { min-width: 760px; }
+            .hero-panel { align-items: flex-start; flex-direction: column; }
+            .heading-actions { align-self: stretch; width: auto; }
+            .summary-grid { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 430px) {
             body { padding: 14px 10px; }
             .app-card { padding: 20px 14px; border-radius: 13px; }
+            .hero-panel { min-height: auto; padding: 22px 18px; }
+            .hero-copy { gap: 12px; }
+            .brand-mark { flex-basis: 42px; width: 42px; height: 42px; border-radius: 12px; }
             .toolbar { grid-template-columns: 1fr; }
             .toolbar input { grid-column: auto; }
             .form-grid { grid-template-columns: 1fr; }
@@ -185,17 +364,35 @@
 </head>
 <body>
     <main class="app-card">
-        <header class="heading-row">
-            <div>
-                <p class="eyebrow">Campus directory</p>
-                <h1>Student Management System</h1>
-                <p class="subtitle">Keep student records organized in one place.</p>
+        <header class="heading-row hero-panel">
+            <div class="hero-copy">
+                <span class="brand-mark" aria-hidden="true">JCE</span>
+                <div>
+                    <p class="eyebrow">Campus directory</p>
+                    <h1>Student Management System</h1>
+                    <p class="subtitle">A clear, simple way to manage your student records.</p>
+                </div>
             </div>
             <div class="heading-actions">
-                <span class="subtitle">Signed in</span>
+                <span class="signed-label">Signed in</span>
                 <button class="button button-secondary" id="logoutButton" type="button">Sign out</button>
             </div>
         </header>
+
+        <section class="summary-grid" aria-label="Student directory overview">
+            <article class="summary-card">
+                <span class="summary-icon" aria-hidden="true">01</span>
+                <div><strong class="summary-value" id="totalStudents">—</strong><span class="summary-label">Students in directory</span></div>
+            </article>
+            <article class="summary-card">
+                <span class="summary-icon" aria-hidden="true">⌘</span>
+                <div><strong class="summary-value" id="activeCourses">—</strong><span class="summary-label">Courses and sections</span></div>
+            </article>
+            <article class="summary-card">
+                <span class="summary-icon" aria-hidden="true">↗</span>
+                <div><strong class="summary-value" id="yearLevels">—</strong><span class="summary-label">Year levels represented</span></div>
+            </article>
+        </section>
 
         <section aria-label="Student records">
             <div class="toolbar">
@@ -348,6 +545,15 @@
             return button;
         }
 
+        function studentInitials(name) {
+            return String(name || '')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part.charAt(0).toUpperCase())
+                .join('') || '?';
+        }
+
         function renderStudents() {
             const query = searchInput.value.trim().toLocaleLowerCase();
             const normalizedQuery = query.replace(/^objectid\(['"]?|['"]?\)$/gi, '');
@@ -375,12 +581,28 @@
                 const row = document.createElement('tr');
                 const name = document.createElement('td');
                 name.className = 'student-name';
-                name.textContent = student.name;
+                const nameBlock = document.createElement('div');
+                nameBlock.className = 'name-block';
+                const avatar = document.createElement('span');
+                avatar.className = 'student-avatar';
+                avatar.setAttribute('aria-hidden', 'true');
+                avatar.textContent = studentInitials(student.name);
+                const nameText = document.createElement('span');
+                nameText.textContent = student.name;
+                nameBlock.append(avatar, nameText);
+                name.append(nameBlock);
                 row.append(name);
 
-                for (const value of [student.email, student.courseSection, `Year ${student.yearLevel}`]) {
+                for (const [value, className] of [
+                    [student.email, 'email-text'],
+                    [student.courseSection, 'course-pill'],
+                    [`Year ${student.yearLevel}`, 'year-pill']
+                ]) {
                     const cell = document.createElement('td');
-                    cell.textContent = value;
+                    const label = document.createElement('span');
+                    label.className = className;
+                    label.textContent = value;
+                    cell.append(label);
                     row.append(cell);
                 }
 
@@ -399,6 +621,13 @@
             }
 
             const emptyState = document.getElementById('emptyState');
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('activeCourses').textContent = new Set(
+                students.map(student => student.courseSection).filter(Boolean)
+            ).size;
+            document.getElementById('yearLevels').textContent = new Set(
+                students.map(student => student.yearLevel).filter(Boolean)
+            ).size;
             const previousCourse = courseFilter.value;
             const courseOptions = [...new Set(students.map(student => student.courseSection).filter(Boolean))].sort();
             courseFilter.replaceChildren(new Option('All courses', ''));
