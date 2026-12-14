@@ -552,7 +552,9 @@
         const teachersList = document.getElementById('teachersList');
         const toast = document.getElementById('toast');
         let students = [];
+        let teachers = [];
         let editingId = null;
+        let editingTeacherId = null;
         let selectedStudent = null;
         let pendingDeleteId = null;
         let toastTimer;
@@ -602,9 +604,10 @@
 
         async function loadTeachers() {
             try {
-                const teachers = await requestJson('/api/teachers', { cache: 'no-store' });
+                teachers = await requestJson('/api/teachers', { cache: 'no-store' });
                 renderTeachers(teachers);
             } catch (error) {
+                teachers = [];
                 renderTeachers([]);
                 showToast(error.message, true);
             }
@@ -643,9 +646,11 @@
                 department.textContent = teacher.department;
                 departmentCell.append(department);
                 const actionsCell = document.createElement('td');
+                const editButton = makeAction('Edit', 'edit-teacher');
+                editButton.dataset.teacherId = teacher._id;
                 const deleteButton = makeAction('Delete', 'delete-teacher', true);
                 deleteButton.dataset.teacherId = teacher._id;
-                actionsCell.append(deleteButton);
+                actionsCell.append(editButton, deleteButton);
                 row.append(nameCell, emailCell, departmentCell, actionsCell);
                 teachersList.append(row);
             }
@@ -796,7 +801,10 @@
 
         document.getElementById('addButton').addEventListener('click', () => openStudentForm());
         document.getElementById('addTeacherButton').addEventListener('click', () => {
+            editingTeacherId = null;
             teacherForm.reset();
+            document.getElementById('teacherFormTitle').textContent = 'Add teacher';
+            teacherForm.querySelector('button[type="submit"]').textContent = 'Add teacher';
             teacherDialog.showModal();
             document.getElementById('teacherNameInput').focus();
         });
@@ -811,12 +819,13 @@
             const saveButton = teacherForm.querySelector('button[type="submit"]');
             saveButton.disabled = true;
             try {
-                await requestJson('/api/teachers', {
-                    method: 'POST',
+                await requestJson(editingTeacherId ? `/api/teachers/${encodeURIComponent(editingTeacherId)}` : '/api/teachers', {
+                    method: editingTeacherId ? 'PUT' : 'POST',
                     body: JSON.stringify(payload)
                 });
                 teacherDialog.close();
-                showToast('Teacher added successfully.');
+                showToast(editingTeacherId ? 'Teacher updated successfully.' : 'Teacher added successfully.');
+                editingTeacherId = null;
                 await loadTeachers();
             } catch (error) {
                 showToast(error.message, true);
@@ -825,11 +834,27 @@
             }
         });
         teachersList.addEventListener('click', async event => {
-            const button = event.target.closest('[data-action="delete-teacher"]');
+            const button = event.target.closest('button[data-action]');
             if (!button) return;
+            const teacherId = button.dataset.teacherId;
+            const teacher = teachers.find(item => String(item._id) === teacherId);
+            if (button.dataset.action === 'edit-teacher') {
+                if (!teacher) return;
+                editingTeacherId = teacher._id;
+                teacherForm.reset();
+                teacherForm.elements.name.value = teacher.name;
+                teacherForm.elements.email.value = teacher.email;
+                teacherForm.elements.department.value = teacher.department;
+                document.getElementById('teacherFormTitle').textContent = 'Edit teacher';
+                teacherForm.querySelector('button[type="submit"]').textContent = 'Save changes';
+                teacherDialog.showModal();
+                document.getElementById('teacherNameInput').focus();
+                return;
+            }
+            if (button.dataset.action !== 'delete-teacher') return;
             button.disabled = true;
             try {
-                await requestJson(`/api/teachers/${encodeURIComponent(button.dataset.teacherId)}`, { method: 'DELETE' });
+                await requestJson(`/api/teachers/${encodeURIComponent(teacherId)}`, { method: 'DELETE' });
                 showToast('Teacher deleted successfully.');
                 await loadTeachers();
             } catch (error) {
