@@ -611,8 +611,25 @@
         }
 
         function renderTeachers(teachers) {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            const normalizedQuery = query.replace(/^objectid\(['"]?|['"]?\)$/gi, '');
+            const filtered = teachers.filter(teacher => {
+                const searchableValues = [
+                    teacher._id,
+                    teacher.name,
+                    teacher.email,
+                    teacher.department,
+                    teacher.__v,
+                    teacher.createdAt,
+                    teacher.updatedAt
+                ];
+                return !normalizedQuery || searchableValues.some(value =>
+                    String(value ?? '').toLocaleLowerCase().includes(normalizedQuery)
+                );
+            });
+
             teachersList.replaceChildren();
-            for (const teacher of teachers) {
+            for (const teacher of filtered) {
                 const row = document.createElement('tr');
                 const nameCell = document.createElement('td');
                 nameCell.className = 'teacher-name';
@@ -632,8 +649,8 @@
                 row.append(nameCell, emailCell, departmentCell, actionsCell);
                 teachersList.append(row);
             }
-            document.getElementById('teacherEmptyState').hidden = teachers.length > 0;
-            document.getElementById('teacherCount').textContent = `Showing ${teachers.length} teacher${teachers.length === 1 ? '' : 's'}`;
+            document.getElementById('teacherEmptyState').hidden = filtered.length > 0;
+            document.getElementById('teacherCount').textContent = `Showing ${filtered.length} of ${teachers.length} teacher${teachers.length === 1 ? '' : 's'}`;
         }
 
         function renderStudents() {
@@ -831,7 +848,10 @@
                 window.location.assign('/login');
             }
         });
-        searchInput.addEventListener('input', renderStudents);
+        searchInput.addEventListener('input', () => {
+            renderStudents();
+            loadTeachers();
+        });
         courseFilter.addEventListener('change', renderStudents);
 
         studentsList.addEventListener('click', event => {
